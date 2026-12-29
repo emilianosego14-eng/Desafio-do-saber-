@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172a">
+<title>Desafio do Saber — Ensino Médio</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e35;--panel2:#1c2945;--text:#f4f7ff;--muted:#aab6d0;--cyan:#50d9e8;--purple:#9b8cff;--green:#49d69b;--red:#ff6d82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#253765 0,transparent 35%),linear-gradient(145deg,#0b1020,#111a30);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{padding:24px 16px 12px;text-align:center}header .logo{font-size:38px}h1{font-size:clamp(25px,5vw,38px);margin:5px 0;background:linear-gradient(90deg,var(--cyan),#b9aaff);-webkit-background-clip:text;color:transparent}header p{color:var(--muted);margin:5px}
+main{max-width:900px;margin:auto;padding:14px}.panel{background:linear-gradient(150deg,rgba(28,41,69,.97),rgba(19,28,49,.97));border:1px solid #334466;border-radius:22px;padding:20px;box-shadow:0 15px 45px #0005;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#101a30;border-radius:14px;padding:12px;text-align:center}.stat b{display:block;font-size:22px;color:var(--cyan)}.stat span{font-size:12px;color:var(--muted)}
+.section-title{font-size:19px;margin:4px 0 14px}.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}.course{border:1px solid #405477;background:#172541;color:white;padding:15px 12px;border-radius:16px;text-align:left;cursor:pointer;transition:.2s;min-height:105px}.course:hover{transform:translateY(-3px);border-color:var(--cyan);background:#203455}.course .emoji{font-size:25px;display:block;margin-bottom:8px}.course strong{display:block}.course small{color:var(--muted)}
+button{font:inherit}.primary,.secondary{border:0;border-radius:13px;padding:12px 18px;font-weight:700;cursor:pointer}.primary{background:linear-gradient(100deg,#36cbdc,#8e83ff);color:#071323}.secondary{background:#263754;color:white;border:1px solid #526887}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.hidden{display:none!important}.muted{color:var(--muted)}.tag{display:inline-block;background:#25385a;color:#a9eaf0;padding:5px 10px;border-radius:30px;font-size:12px}
+.progress{height:8px;background:#0b1427;border-radius:20px;overflow:hidden;margin:15px 0}.progress div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));width:0}
+.question{font-size:clamp(19px,4vw,25px);line-height:1.4;margin:20px 0}.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;background:#101a30;border:1px solid #405477;color:white;padding:14px;border-radius:13px;cursor:pointer}.answer:hover:not(:disabled){border-color:var(--cyan)}.answer.correct{background:#123b35;border-color:var(--green)}.answer.wrong{background:#482333;border-color:var(--red)}.answer:disabled{cursor:default}.feedback{padding:13px;border-radius:12px;margin-top:13px;background:#102d2a;color:#a9f4d2}.feedback.bad{background:#3b1d2a;color:#ffc0cb}.bar{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+input,select{background:#0e1930;color:white;border:1px solid #405477;padding:11px;border-radius:10px;font:inherit;max-width:100%}
+footer{text-align:center;color:#7f8eaa;padding:20px;font-size:12px}
+@media(max-width:500px){.panel{padding:15px}.stats{gap:6px}.stat{padding:9px 4px}.stat b{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="logo">⚡📚</div><h1>DESAFIO DO SABER</h1><p>Treina, aprende e vence — Ensino Médio</p></header>
+<main>
+<section id="home" class="panel">
+ <div class="stats"><div class="stat"><b id="totalQ">1.000+</b><span>perguntas disponíveis</span></div><div class="stat"><b id="best">0</b><span>melhor pontuação</span></div><div class="stat"><b>OFFLINE</b><span>sem internet</span></div></div>
+ <h2 class="section-title" style="margin-top:22px">Escolhe a tua área de estudo</h2>
+ <div class="courses" id="courses"></div>
+ <p class="muted" style="font-size:13px;margin-top:16px">Escolhe uma disciplina para começar. As perguntas são misturadas e as respostas são corrigidas no próprio telemóvel ou computador.</p>
+</section>
+<section id="setup" class="panel hidden">
+ <div class="row"><div><span class="tag" id="chosenTag">Disciplina</span><h2 id="setupTitle">Preparar desafio</h2></div><button class="secondary" onclick="goHome()">← Voltar</button></div>
+ <p class="muted">Define o teu desafio:</p>
+ <div class="row" style="justify-content:flex-start;margin:15px 0"><label>Quantidade<br><select id="amount"><option value="10">10 perguntas</option><option value="20">20 perguntas</option><option value="30">30 perguntas</option><option value="50">50 perguntas</option></select></label><label>Nível<br><select id="level"><option value="Todos">Todos</option><option value="Básico">Básico</option><option value="Intermédio">Intermédio</option><option value="Avançado">Avançado</option></select></label></div>
+ <button class="primary" onclick="startQuiz()">Começar desafio 🚀</button>
+</section>
+<section id="game" class="panel hidden">
+ <div class="row"><span class="tag" id="gameCourse">Disciplina</span><span class="muted" id="counter">1 / 10</span></div>
+ <div class="progress"><div id="progress"></div></div>
+ <div class="bar"><span id="levelLabel">Nível</span><span id="scoreLabel">Pontos: 0</span></div>
+ <div class="question" id="questionText"></div>
+ <div class="answers" id="answers"></div>
+ <div id="feedback" class="hidden"></div>
+ <div class="row" style="margin-top:16px"><button class="secondary" onclick="quitQuiz()">Sair</button><button id="nextBtn" class="primary hidden" onclick="nextQuestion()">Próxima →</button></div>
+</section>
+<section id="result" class="panel hidden">
+ <div style="text-align:center"><div style="font-size:48px">🏆</div><h2>Desafio concluído!</h2><p class="muted" id="resultCourse"></p><h1 id="finalScore" style="font-size:48px"></h1><p id="resultMessage"></p><div class="stats"><div class="stat"><b id="rightCount">0</b><span>certas</span></div><div class="stat"><b id="wrongCount">0</b><span>erradas</span></div><div class="stat"><b id="percent">0%</b><span>aproveitamento</span></div></div><div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="primary" onclick="startQuiz()">Jogar novamente</button><button class="secondary" onclick="goHome()">Menu principal</button></div></div>
+</section>
+</main>
+<footer>Desafio do Saber • Aplicação educativa local • Feita para estudar sem internet</footer>
+<script>
+const courses=[
+ {id:'elec',name:'Electricidade',icon:'⚡',desc:'Circuitos, tensão e corrente'},
+ {id:'inst',name:'Instalações eléctricas',icon:'💡',desc:'Protecção, cabos e montagem'},
+ {id:'eletron',name:'Electrónica',icon:'🔌',desc:'Componentes e circuitos'},
+ {id:'info',name:'Informática',icon:'💻',desc:'Computadores e programação'},
+ {id:'math',name:'Matemática',icon:'📐',desc:'Cálculo e raciocínio'},
+ {id:'fis',name:'Física',icon:'🧲',desc:'Movimento, energia e forças'},
+ {id:'quim',name:'Química',icon:'🧪',desc:'Matéria e reacções'},
+ {id:'port',name:'Português',icon:'📖',desc:'Gramática e interpretação'},
+ {id:'cont',name:'Contabilidade',icon:'📊',desc:'Débito, crédito e contas'},
+ {id:'geo',name:'Geografia',icon:'🌍',desc:'Terra, clima e população'},
+ {id:'bio',name:'Biologia',icon:'🌱',desc:'Seres vivos e corpo humano'},
+ {id:'hist',name:'História',icon:'🏛️',desc:'Povos e acontecimentos'}
+];
+const bank={};
+function add(id,q,a,correct,ex,level='Básico'){(bank[id]??=[]).push({q,a,correct,ex,level})}
+[
+['O que é a corrente eléctrica?',['Fluxo ordenado de cargas eléctricas','Quantidade de luz','Resistência mecânica','Temperatura'],0,'É o movimento ordenado de cargas eléctricas.'],
+['Qual é a unidade da tensão eléctrica?',['Ampere','Volt','Ohm','Watt'],1,'A tensão eléctrica mede-se em volts (V).'],
+['Qual é a unidade da resistência?',['Watt','Joule','Ohm','Volt'],2,'A resistência mede-se em ohms (Ω).'],
+['Qual é a unidade da corrente?',['Ampere','Volt','Hertz','Ohm'],0,'A corrente eléctrica mede-se em amperes (A).'],
+['Qual instrumento mede a tensão?',['Amperímetro','Voltímetro','Ohmímetro','Wattímetro'],1,'O voltímetro mede a diferença de potencial.'],
+['Como se liga normalmente um amperímetro?',['Em paralelo','Em série','À terra apenas','Sem circuito'],1,'O amperímetro é ligado em série com o ramo onde se mede a corrente.'],
+['Qual é a fórmula da Lei de Ohm?',['U=R/I','U=R×I','I=U×R','R=U×I'],1,'A Lei de Ohm é U = R × I.'],
+['Num circuito em série, a corrente é…',['Igual em todos os componentes','Sempre zero','Diferente em cada componente','Igual à tensão'],0,'Num circuito em série, a corrente é a mesma em todos os elementos.'],
+['Num circuito em paralelo, a tensão nos ramos é…',['Sempre zero','A mesma','Sempre diferente','Metade'],1,'Os ramos em paralelo têm a mesma tensão.'],
+['Qual material é bom condutor?',['Borracha','Vidro','Cobre','Plástico'],2,'O cobre é um bom condutor eléctrico.'],
+['Qual é a função de um fusível?',['Aumentar a tensão','Proteger contra sobrecorrente','Armazenar energia','Medir potência'],1,'O fusível interrompe o circuito quando a corrente ultrapassa o valor previsto.'],
+['A potência eléctrica pode ser calculada por…',['P=U×I','P=U/I²','P=R/U','P=I/R'],0,'A potência é o produto da tensão pela corrente: P = U × I.'],
+['O que significa AC?',['Corrente alternada','Alta capacidade','Ampere contínuo','Acção de carga'],0,'AC significa corrente alternada.'],
+['O que significa DC?',['Dupla corrente','Corrente contínua','Disjuntor central','Diferença de carga'],1,'DC significa corrente contínua.'],
+['A frequência mede-se em…',['Volts','Ohms','Hertz','Watts'],2,'A frequência mede-se em hertz (Hz).']
+].forEach(x=>add('elec',...x));
+[
+['Qual é a função do disjuntor?',['Proteger o circuito contra sobrecorrentes','Produzir energia','Aumentar a frequência','Armazenar corrente'],0,'O disjuntor desliga o circuito em situações de sobrecorrente.'],
+['Para que serve o condutor de protecção (PE)?',['Levar a fase','Proteger contra choques por ligação à terra','Substituir o neutro','Aumentar a potência'],1,'O PE liga as massas à terra e integra a protecção contra contactos indirectos.'],
+['Qual cor é normalmente reservada ao condutor de protecção?',['Azul-claro','Verde e amarelo','Vermelho','Preto'],1,'A identificação habitual do PE é verde/amarelo. Confirma sempre as regras locais e a instalação.'],
+['Qual é a função do interruptor simples?',['Controlar uma lâmpada a partir de um ponto','Medir corrente','Proteger contra raios','Transformar AC em DC'],0,'O interruptor abre ou fecha o circuito de comando da lâmpada.'],
+['O que faz um interruptor diferencial?',['Detecta corrente diferencial e ajuda a proteger pessoas','Regula a velocidade','Mede resistência','Armazena energia'],0,'O diferencial detecta desequilíbrio de corrente; não substitui a protecção contra sobrecorrente.'],
+['Antes de trabalhar numa instalação, deve-se…',['Tocar nos fios para testar','Desligar, impedir religação e verificar ausência de tensão','Trabalhar com mãos molhadas','Retirar o fio de terra'],1,'O trabalho deve ser feito por pessoa competente, com isolamento e verificação de ausência de tensão.'],
+['O neutro é normalmente identificado pela cor…',['Azul-claro','Verde/amarelo','Verde','Laranja'],0,'O azul-claro é a identificação usual do neutro.'],
+['O que é um curto-circuito?',['Ligação de baixa impedância entre pontos de potenciais diferentes','Circuito sem fonte','Lâmpada apagada','Abertura normal do interruptor'],0,'Um curto-circuito provoca corrente elevada e exige protecção adequada.']
+].forEach(x=>add('inst',...x));
+[
+['Qual componente armazena carga eléctrica?',['Resistor','Condensador','Díodo','Fusível'],1,'O condensador armazena energia no campo eléctrico.'],
+['O díodo ideal permite corrente…',['Nos dois sentidos igualmente','Num sentido','Em nenhum sentido','Só em corrente alternada'],1,'O díodo conduz principalmente num sentido.'],
+['A unidade da capacitância é…',['Farad','Ohm','Tesla','Watt'],0,'A capacitância mede-se em farads (F).'],
+['Um resistor serve principalmente para…',['Limitar corrente','Criar combustível','Armazenar dados','Emitir som'],0,'O resistor oferece resistência à passagem da corrente.']
+].forEach(x=>add('eletron',...x));
+[
+['O que é o CPU?',['Unidade central de processamento','Memória externa','Monitor','Fonte de alimentação'],0,'O CPU executa instruções e processa dados.'],
+['Qual destes é um sistema operativo?',['Windows','HTML','USB','HDMI'],0,'Windows é um sistema operativo.'],
+['O que significa HTML?',['Linguagem de marcação de páginas web','Sistema de bateria','Tipo de processador','Programa antivírus'],0,'HTML estrutura o conteúdo de páginas web.'],
+['Qual é a função da memória RAM?',['Armazenamento temporário de trabalho','Imprimir documentos','Fornecer internet','Armazenar energia'],0,'A RAM guarda temporariamente dados e programas em uso.']
+].forEach(x=>add('info',...x));
+[
+['Quanto é 15 × 8?',['100','110','120','125'],2,'15 × 8 = 120.'],
+['Quanto é 144 ÷ 12?',['10','11','12','14'],2,'144 ÷ 12 = 12.'],
+['Qual é a raiz quadrada de 81?',['7','8','9','10'],2,'9 × 9 = 81.'],
+['Quanto é 25% de 200?',['25','40','50','75'],2,'0,25 × 200 = 50.']
+].forEach(x=>add('math',...x));
+[
+['Qual é a unidade SI da força?',['Joule','Newton','Watt','Pascal'],1,'A força mede-se em newtons (N).'],
+['A velocidade média é…',['Distância dividida pelo tempo','Massa vezes volume','Força dividida pela área','Energia vezes tempo'],0,'v = Δs/Δt.'],
+['A unidade SI da energia é…',['Watt','Joule','Ampere','Metro'],1,'A energia mede-se em joules (J).']
+].forEach(x=>add('fis',...x));
+[
+['Qual é o símbolo químico da água?',['CO₂','H₂O','O₂','NaCl'],1,'A fórmula da água é H₂O.'],
+['Qual é o pH de uma solução neutra a 25 °C?',['0','7','10','14'],1,'Em condições usuais, pH 7 é neutro.'],
+['O oxigénio tem símbolo…',['Ox','O','Og','Om'],1,'O símbolo químico do oxigénio é O.']
+].forEach(x=>add('quim',...x));
+[
+['Qual é o plural de “cidadão”?',['Cidadões','Cidadãos','Cidadães','Cidadãoses'],1,'O plural correcto é cidadãos.'],
+['Qual destas palavras é um verbo?',['Casa','Correr','Azul','Rapidamente'],1,'“Correr” exprime uma acção e é um verbo.'],
+['O sujeito da frase “Os alunos estudam” é…',['estudam','Os alunos','alunos estudam','não existe'],1,'“Os alunos” é o sujeito.']
+].forEach(x=>add('port',...x));
+[
+['A equação fundamental do balanço é…',['Activo = Passivo + Capital próprio','Activo = Receita − Despesa','Passivo = Caixa + Banco','Lucro = Activo + Passivo'],0,'O activo é financiado por passivo e capital próprio.'],
+['O débito e o crédito são…',['Lados de um registo contabilístico','Tipos de imposto apenas','Documentos comerciais','Moedas'],0,'Débito e crédito são os dois lados do método das partidas dobradas.']
+].forEach(x=>add('cont',...x));
+[
+['Qual é o maior oceano da Terra?',['Atlântico','Índico','Pacífico','Ártico'],2,'O oceano Pacífico é o maior.'],
+['A linha do Equador divide a Terra em…',['Oriente e Ocidente','Norte e Sul','Leste e Oeste apenas','Trópicos'],1,'O Equador separa os hemisférios Norte e Sul.']
+].forEach(x=>add('geo',...x));
+[
+['Qual é a unidade básica estrutural dos seres vivos?',['Átomo','Célula','Tecido','Órgão'],1,'A célula é a unidade básica da vida.'],
+['Qual órgão bombeia o sangue?',['Pulmão','Fígado','Coração','Rim'],2,'O coração bombeia o sangue.']
+].forEach(x=>add('bio',...x));
+[
+['Em que ano Angola tornou-se independente?',['1961','1975','1992','2002'],1,'Angola proclamou a independência a 11 de Novembro de 1975.'],
+['A escrita da história baseia-se no estudo de…',['Fontes históricas','Só opiniões','Previsões','Fórmulas químicas'],0,'O historiador analisa fontes para compreender o passado.']
+].forEach(x=>add('hist',...x));
+
+// Gera exercícios numéricos variados para ultrapassar mil perguntas, com resolução explicada.
+function genMath(){
+ for(let i=1;i<=220;i++){
+  let a=7+i%43,b=2+(i*7)%17,ans=a+b,opts=[ans,ans+2,Math.max(0,ans-3),ans+5];opts=[...new Set(opts)];while(opts.length<4)opts.push(ans+opts.length+7);opts=opts.slice(0,4);let ci=(i*3)%4;opts[ci]=ans;
+  add('math',`Calcula: ${a} + ${b} = ?`,opts.map(String),ci,`${a} + ${b} = ${ans}.`,'Básico');
+  let m=2+i%12,n=3+(i*5)%15,p=m*n,op=[p,p+2,p-1,p+4],c=(i+1)%4;op[c]=p;add('math',`Calcula: ${m} × ${n} = ?`,op.map(String),c,`${m} × ${n} = ${p}.`,'Básico');
+ }
+}
+function genElectric(){
+ for(let r=2;r<=100;r+=2){let i=12, u=r*i/10, val=Number(u.toFixed(1));let opts=[val,val+2,val-1,val+5],c=(r/2)%4;opts[c]=val;add('elec',`Uma resistência de ${r} Ω é percorrida por uma corrente de 1,2 A. Qual é a tensão?`,opts.map(v=>`${v} V`),c,`Pela Lei de Ohm: U = R × I = ${r} × 1,2 = ${val} V.`,'Intermédio')}
+ for(let u=12;u<=240;u+=4){let i=u/12;let val=Number(i.toFixed(2)),opts=[val,val+1,val/2,val+2],c=(u/4)%4;opts[c]=val;add('elec',`Um aparelho está ligado a ${u} V e tem resistência de 12 Ω. Qual é a corrente?`,opts.map(v=>`${Number(v).toFixed(2)} A`),c,`I = U/R = ${u}/12 = ${val.toFixed(2)} A.`,'Intermédio')}
+}
+function genPower(){
+ for(let u=10;u<=230;u+=2){let i=1+(u%9),p=u*i,opts=[p,p+10,p-5,p+20],c=(u/2)%4;opts[c]=p;add('elec',`Um equipamento funciona a ${u} V e consome ${i} A. Qual é a potência?`,opts.map(v=>`${v} W`),c,`P = U × I = ${u} × ${i} = ${p} W.`,'Intermédio')}
+}
+genMath();genElectric();genPower();
+
+// Perguntas adicionais de nível intermédio e avançado para TODAS as disciplinas.
+const extra = {
+ elec: [
+  ['Num circuito, U=24 V e R=8 Ω. Qual é a corrente?',['2 A','3 A','4 A','192 A'],1,'I = U/R = 24/8 = 3 A.','Intermédio'],
+  ['Três resistências de 2 Ω, 3 Ω e 5 Ω estão em série. Qual é a resistência equivalente?',['5 Ω','6 Ω','10 Ω','30 Ω'],2,'Em série: Req = 2 + 3 + 5 = 10 Ω.','Intermédio'],
+  ['Duas resistências de 6 Ω estão em paralelo. Qual é a resistência equivalente?',['12 Ω','6 Ω','3 Ω','1 Ω'],2,'1/Req = 1/6 + 1/6, logo Req = 3 Ω.','Avançado'],
+  ['Um aparelho de 1000 W funciona durante 3 h. Que energia consome?',['0,3 kWh','3 kWh','30 kWh','300 kWh'],1,'E = P × t = 1 kW × 3 h = 3 kWh.','Intermédio'],
+  ['Num circuito puramente resistivo em corrente alternada, o factor de potência ideal é…',['0','0,5','1','2'],2,'Tensão e corrente estão em fase; cos φ = 1.','Avançado'],
+  ['Se a tensão se mantiver constante e a resistência duplicar, a corrente…',['Duplica','Fica reduzida a metade','Não muda','Fica quatro vezes maior'],1,'Pela Lei de Ohm, I = U/R; duplicar R reduz I para metade.','Avançado'],
+  ['Qual é a unidade de potência eléctrica?',['Joule','Watt','Coulomb','Henry'],1,'A potência mede-se em watts (W).','Básico']
+ ],
+ inst: [
+  ['Num circuito de iluminação, o interruptor deve interromper preferencialmente…',['O condutor de fase','O condutor de protecção','O neutro apenas','Todos os condutores'],0,'O comando deve interromper a fase para reduzir o risco de a luminária ficar energizada quando desligada.','Intermédio'],
+  ['Qual é a finalidade da ligação equipotencial?',['Aumentar a potência','Reduzir diferenças de potencial entre partes condutoras','Aumentar a resistência','Substituir o disjuntor'],1,'A equipotencialização limita diferenças de potencial perigosas entre partes condutoras.','Avançado'],
+  ['A selecção da secção de um cabo depende, entre outros factores, de…',['Cor da parede','Corrente admissível, método de instalação e queda de tensão','Marca do interruptor','Formato da tomada'],1,'A secção deve considerar aquecimento, instalação, queda de tensão e protecção.','Avançado'],
+  ['Qual dispositivo protege principalmente contra sobrecargas e curto-circuitos?',['Disjuntor termomagnético','Interruptor simples','Tomada','Comutador de escada'],0,'A parte térmica actua em sobrecargas e a magnética em curtos-circuitos.','Intermédio'],
+  ['Antes de escolher a protecção de um circuito, deve-se conhecer…',['A cor da tinta','A corrente de serviço e as características dos condutores','A altura do tecto apenas','O número de janelas'],1,'A coordenação entre carga, condutor e dispositivo de protecção é essencial.','Avançado']
+ ],
+ eletron: [
+  ['Num díodo de silício polarizado directamente, a queda de tensão típica é aproximadamente…',['0,1 V','0,7 V','5 V','12 V'],1,'Um díodo de silício comum apresenta cerca de 0,7 V em condução, como valor aproximado.','Intermédio'],
+  ['A função principal de uma ponte rectificadora é…',['Converter DC em AC','Converter AC em DC pulsante','Amplificar som','Armazenar dados'],1,'A ponte de díodos faz rectificação de onda completa.','Intermédio'],
+  ['Num transistor BJT, os três terminais são…',['Ânodo, cátodo e gate','Base, colector e emissor','Fase, neutro e terra','Dreno, porta e fonte'],1,'O BJT possui base, colector e emissor.','Básico'],
+  ['Um condensador de 100 μF submetido a 10 V armazena uma carga de…',['100 μC','1 mC','10 mC','100 mC'],1,'Q = C×V = 100 μF × 10 V = 1000 μC = 1 mC.','Avançado']
+ ],
+ info: [
+  ['Qual é o resultado de 1010₂ convertido para decimal?',['8','10','12','14'],1,'1010₂ = 1×8 + 0×4 + 1×2 + 0×1 = 10.','Intermédio'],
+  ['Qual estrutura de dados segue o princípio LIFO?',['Fila','Pilha','Lista ligada circular','Árvore B'],1,'LIFO significa “último a entrar, primeiro a sair”, característica de uma pilha.','Intermédio'],
+  ['Qual é a função de uma chave primária numa base de dados relacional?',['Repetir registos','Identificar unicamente cada registo','Formatar texto','Encriptar o monitor'],1,'A chave primária identifica de forma única cada linha de uma tabela.','Avançado'],
+  ['Qual é a complexidade temporal média da pesquisa binária numa lista ordenada?',['O(1)','O(log n)','O(n²)','O(2ⁿ)'],1,'A cada passo, a pesquisa binária reduz o intervalo para metade.','Avançado']
+ ],
+ math: [
+  ['Resolve: 3x − 7 = 11.',['x=4','x=6','x=8','x=9'],1,'3x = 18; dividindo por 3, x = 6.','Intermédio'],
+  ['Qual é a derivada de f(x)=x³?',['x²','2x','3x²','3x'],2,'Pela regra da potência, d(xⁿ)/dx = n·xⁿ⁻¹.','Avançado'],
+  ['Qual é a probabilidade de sair um número par num dado honesto de seis faces?',['1/6','1/3','1/2','2/3'],2,'Há três resultados pares em seis: 3/6 = 1/2.','Intermédio'],
+  ['Qual é a solução positiva de x² − 9 = 0?',['1','3','6','9'],1,'x²=9, então x=±3; a solução positiva é 3.','Intermédio']
+ ],
+ fis: [
+  ['Um corpo de 2 kg acelera a 3 m/s². Qual é a força resultante?',['1,5 N','5 N','6 N','9 N'],2,'Pela 2.ª Lei de Newton: F = m×a = 2×3 = 6 N.','Intermédio'],
+  ['A energia cinética de um corpo depende de…',['Massa e quadrado da velocidade','Temperatura apenas','Volume e pressão','Altura apenas'],0,'Ec = ½mv²; depende da massa e do quadrado da velocidade.','Avançado'],
+  ['Se a frequência de uma onda duplica e a velocidade se mantém, o comprimento de onda…',['Duplica','Fica reduzido a metade','Não muda','Fica quatro vezes maior'],1,'v = fλ; mantendo v constante, duplicar f reduz λ para metade.','Avançado']
+ ],
+ quim: [
+  ['O número atómico de um elemento corresponde ao número de…',['Neutrões','Protões','Nucleões','Moléculas'],1,'O número atómico Z é igual ao número de protões do núcleo.','Intermédio'],
+  ['Uma ligação covalente caracteriza-se pela…',['Partilha de pares de electrões','Transferência completa de protões','Perda de neutrões','Fusão de núcleos'],0,'Na ligação covalente, os átomos partilham pares de electrões.','Intermédio'],
+  ['Quantos mols existem em 18 g de água? (M=18 g/mol)',['0,5 mol','1 mol','2 mol','18 mol'],1,'n = m/M = 18/18 = 1 mol.','Avançado']
+ ],
+ port: [
+  ['Na frase “Embora estivesse cansado, continuou a estudar”, a oração inicial exprime…',['Causa','Concessão','Finalidade','Condição'],1,'“Embora” introduz uma ideia de concessão.','Intermédio'],
+  ['Qual é a figura de estilo em “O vento sussurrava”?',['Hipérbole','Personificação','Ironia','Eufemismo'],1,'Atribui-se ao vento uma acção humana: personificação.','Avançado'],
+  ['Em “Os livros foram lidos pelos alunos”, a frase está na…',['Voz activa','Voz passiva','Voz reflexiva','Forma imperativa'],1,'O sujeito recebe a acção verbal: voz passiva.','Intermédio']
+ ],
+ cont: [
+  ['A compra de mercadorias a prazo provoca, em regra…',['Aumento de mercadorias e de fornecedores','Diminuição do activo e do passivo','Aumento apenas do capital','Redução de caixa obrigatória'],0,'A mercadoria aumenta o activo e a dívida a fornecedores aumenta o passivo.','Intermédio'],
+  ['O princípio da especialização dos exercícios determina que…',['Receitas e gastos sejam reconhecidos no período a que respeitam','Tudo seja registado só quando pago','Não se façam ajustamentos','Só se registem bens'],0,'O regime do acréscimo reconhece operações no período económico correspondente.','Avançado'],
+  ['Se o activo é 900 000 Kz e o passivo é 350 000 Kz, o capital próprio é…',['350 000 Kz','550 000 Kz','900 000 Kz','1 250 000 Kz'],1,'Capital próprio = Activo − Passivo = 900 000 − 350 000 = 550 000 Kz.','Intermédio']
+ ],
+ geo: [
+  ['A escala 1:100 000 significa que 1 cm no mapa representa…',['100 m','1 km','10 km','100 km'],1,'100 000 cm correspondem a 1 km no terreno.','Intermédio'],
+  ['O fenómeno El Niño está associado ao aquecimento anómalo das águas do…',['Atlântico Norte','Pacífico equatorial central e oriental','Oceano Ártico','Mar Mediterrâneo'],1,'El Niño envolve o aquecimento anómalo das águas superficiais do Pacífico equatorial.','Avançado']
+ ],
+ bio: [
+  ['Qual organelo celular está principalmente associado à produção de ATP?',['Ribossoma','Mitocôndria','Lisossoma','Complexo de Golgi'],1,'A mitocôndria realiza etapas da respiração celular e produz grande parte do ATP.','Intermédio'],
+  ['Na meiose, o número de cromossomas das células-filhas, em relação à célula-mãe diploide, fica…',['Duplicado','Reduzido a metade','Igual','A zero'],1,'A meiose reduz o número de cromossomas de 2n para n.','Avançado']
+ ],
+ hist: [
+  ['A Conferência de Berlim (1884–1885) relacionou-se principalmente com…',['A partilha colonial de África pelas potências europeias','A independência de Angola','A criação da ONU','O fim da Primeira Guerra Mundial'],0,'A conferência estabeleceu regras entre potências europeias para a ocupação colonial de África.','Intermédio'],
+  ['A independência de Angola foi proclamada em…',['4 de Fevereiro de 1961','11 de Novembro de 1975','25 de Abril de 1974','4 de Abril de 2002'],1,'A independência de Angola foi proclamada a 11 de Novembro de 1975.','Básico']
+ ]
+};
+for (const [id, items] of Object.entries(extra)) for (const item of items) add(id, ...item);
+
+// Acrescenta variações de raciocínio e cálculo aos níveis intermédio e avançado.
+for (let n=1;n<=100;n++) {
+ const a=12+n, b=3+(n%9), c=a*b;
+ const opts=[c,c+6,c-4,c+10], correct=n%4; opts[correct]=c;
+ add('math',`Um rectângulo tem lados ${a} cm e ${b} cm. Qual é a sua área?`,opts.map(String).map(x=>x+' cm²'),correct,`Área = comprimento × largura = ${a} × ${b} = ${c} cm².`,'Intermédio');
+ const r=4+(n%12), current=24/r, answer=Number(current.toFixed(2));
+ const o=[answer,answer+1,Math.max(0,answer-1),answer+2], ci=n%4; o[ci]=answer;
+ add('elec',`Uma fonte de 24 V alimenta uma resistência de ${r} Ω. Calcula a corrente.`,o.map(x=>Number(x).toFixed(2)+' A'),ci,`I = U/R = 24/${r} = ${answer.toFixed(2)} A.`,'Intermédio');
+}
+
+const total=Object.values(bank).reduce((n,a)=>n+a.length,0);
+document.getElementById('totalQ').textContent=total.toLocaleString('pt-PT')+'+';
+let selected=null,questions=[],index=0,score=0,right=0,wrong=0,answered=false;
+const $=id=>document.getElementById(id);
+function renderCourses(){$('courses').innerHTML=courses.map(c=>`<button class="course" onclick="choose('${c.id}')"><span class="emoji">${c.icon}</span><strong>${c.name}</strong><small>${c.desc}</small></button>`).join('')}
+function show(id){['home','setup','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function choose(id){selected=id;let c=courses.find(x=>x.id===id);$('chosenTag').textContent=c.name;$('setupTitle').textContent='Preparar: '+c.name;show('setup')}
+function goHome(){show('home')}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function startQuiz(){
+ let list=bank[selected]||[];let level=$('level').value;if(level!=='Todos')list=list.filter(q=>q.level===level);if(!list.length){alert('Ainda não há perguntas deste nível. Escolhe “Todos”.');return}
+ questions=shuffle(list).slice(0,Math.min(Number($('amount').value),list.length));index=0;score=right=wrong=0;show('game');renderQuestion()
+}
+function renderQuestion(){
+ answered=false;let q=questions[index];$('gameCourse').textContent=courses.find(c=>c.id===selected).name;$('counter').textContent=`${index+1} / ${questions.length}`;$('progress').style.width=(index/questions.length*100)+'%';$('levelLabel').textContent='Nível: '+q.level;$('scoreLabel').textContent='Pontos: '+score;$('questionText').textContent=q.q;$('feedback').className='hidden';$('feedback').textContent='';$('nextBtn').classList.add('hidden');
+ $('answers').innerHTML=q.a.map((a,i)=>`<button class="answer" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join('')
+}
+function answer(i){
+ if(answered)return;answered=true;let q=questions[index],buttons=[...$('answers').children];buttons.forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add('correct');else if(j===i)b.classList.add('wrong')});
+ let f=$('feedback');f.className='feedback'+(i===q.correct?'':' bad');if(i===q.correct){score+=10;right++;f.innerHTML='✅ <b>Correcto!</b> '+q.ex}else{wrong++;f.innerHTML='❌ <b>Resposta correcta: '+q.a[q.correct]+'.</b> '+q.ex}
+ $('scoreLabel').textContent='Pontos: '+score;$('nextBtn').textContent=index===questions.length-1?'Ver resultado':'Próxima →';$('nextBtn').classList.remove('hidden')
+}
+function nextQuestion(){index++;if(index>=questions.length){finish();return}renderQuestion()}
+function finish(){show('result');let pct=Math.round(right/questions.length*100);$('resultCourse').textContent=courses.find(c=>c.id===selected).name;$('finalScore').textContent=score+' pontos';$('rightCount').textContent=right;$('wrongCount').textContent=wrong;$('percent').textContent=pct+'%';$('resultMessage').textContent=pct>=80?'Excelente! Continua a praticar.':pct>=50?'Bom esforço. Revê as explicações e tenta novamente.':'Não desistas: estudar um pouco todos os dias faz diferença.';let best=Number(localStorage.getItem('ds_best')||0);if(score>best){best=score;localStorage.setItem('ds_best',best)}$('best').textContent=best}
+function quitQuiz(){if(confirm('Queres sair deste desafio? O progresso desta ronda será perdido.'))goHome()}
+$('best').textContent=Number(localStorage.getItem('ds_best')||0);renderCourses();
+</script>
+</body>
+</html>
